@@ -27,7 +27,7 @@ def _validate_expires(expires: str | None) -> date | None:
         return None
     try:
         return date.fromisoformat(expires)
-    except ValueError as exc:
+    except (TypeError, ValueError) as exc:
         raise UnprovenObligation(
             f"sorry: invalid expires value {expires!r} (want YYYY-MM-DD)"
         ) from exc

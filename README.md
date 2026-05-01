@@ -95,6 +95,24 @@ Each obligation lands in one of three buckets:
 `sorry check` fails on any non-empty bucket. Expired and invalid are visually
 separated in output, but they fail the same gate.
 
+## Scanner limitations
+
+The V0 scanner is **import-aware** but not **scope-aware**. It tracks
+`from sorry import …` and `import sorry [as …]` at the module level, but it
+does not model lexical scope. Two consequences:
+
+- A function-local import (`def f(): from sorry import sorry as s`) leaks
+  its alias to the rest of the module — calls to `s(...)` in sibling
+  functions will be reported as obligations.
+- A parameter or local variable named `sorry` (or matching an alias)
+  shadows the import at runtime, but the scanner will still flag calls
+  to it.
+
+In practice this means: keep `sorry` imports at the top of the file and
+don't shadow them with locals. Scope-aware resolution may land in a later
+release; until then, the limitation is documented and the false-positive
+shape is predictable.
+
 ## Non-goals
 
 - No `--warn-only` flag.

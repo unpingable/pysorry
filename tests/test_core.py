@@ -33,6 +33,12 @@ def test_sorry_rejects_malformed_expires():
     assert "invalid expires" in str(ei.value)
 
 
+def test_sorry_rejects_non_string_expires():
+    with pytest.raises(UnprovenObligation) as ei:
+        sorry("bad type", expires=20260601)  # type: ignore[arg-type]
+    assert "invalid expires" in str(ei.value)
+
+
 def test_unfinished_does_not_raise_at_decoration():
     @unfinished("later", expires="2099-01-01")
     def f(x):
